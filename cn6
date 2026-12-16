@@ -1,0 +1,71 @@
+INF = float('inf')
+
+def distance_vector(cost):
+    n = len(cost)
+
+    distance = [[INF] * n for i in range(n)]
+    next_hop = [[None] * n for i in range(n)]
+
+    # Initialize distance table
+    for i in range(n):
+        distance[i][i] = 0
+        next_hop[i][i] = i
+
+        for j in range(n):
+            if cost[i][j] != 0:
+                distance[i][j] = cost[i][j]
+                next_hop[i][j] = j
+
+    # Update routing tables
+    while True:
+        changed = False
+
+        for i in range(n):
+            for j in range(n):
+                for k in range(n):
+
+                    if cost[i][k] != 0 and distance[k][j] != INF:
+
+                        new_dist = cost[i][k] + distance[k][j]
+
+                        if new_dist < distance[i][j]:
+                            distance[i][j] = new_dist
+                            next_hop[i][j] = k
+                            changed = True
+
+        if not changed:
+            break
+
+    return distance, next_hop
+
+
+def display(distance, next_hop):
+    n = len(distance)
+
+    for i in range(n):
+        print("\nRouter", i)
+        print("Destination  Cost  Next Hop")
+
+        for j in range(n):
+            print(j, "          ", distance[i][j], "   ", next_hop[i][j])
+
+
+def main():
+    n = int(input("Enter number of routers: "))
+
+    cost = []
+
+    print("Enter cost matrix:")
+
+    for i in range(n):
+        row = list(map(int, input().split()))
+        cost.append(row)
+
+    distance, next_hop = distance_vector(cost)
+
+    print("\nFinal Routing Tables:")
+    display(distance, next_hop)
+
+
+if __name__ == "__main__":
+    main()
