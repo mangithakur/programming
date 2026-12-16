@@ -1,0 +1,56 @@
+import random
+
+n = int(input("Enter number of frames : "))
+fl = float(input("Enter frame loss probability (%) : "))
+al = float(input("Enter ACK loss probability (%) : "))
+mr = int(input("Enter maximum retries : "))
+
+seq = 0
+expected = 0
+delivered = 0
+
+print("\nSTOP-AND-WAIT ARQ SIMULATION")
+
+for i in range(1, n + 1):
+    attempts = 0
+
+    while attempts < mr:
+        attempts += 1
+
+        print(f"\nSender -> Frame {i} (Sequence = {seq}) [Attempt {attempts}]")
+
+        if random.random() * 100 < fl:
+            print("Network : FRAME LOST")
+            print("Sender : TIMEOUT")
+            continue
+
+        print(f"Receiver <- Frame {i} (Sequence = {seq})")
+
+        if seq == expected:
+            print("Receiver : Frame ACCEPTED")
+            expected = 1 - expected
+        else:
+            print("Receiver : DUPLICATE frame detected")
+
+        if random.random() * 100 < al:
+            print(f"Receiver -> ACK {seq} [ACK LOST]")
+            print("Sender : TIMEOUT")
+            continue
+
+        print(f"Receiver -> ACK {seq}")
+        print(f"Sender : ACK {seq} received")
+
+        if seq == 1 - expected:
+            print(f"Frame {i} delivered successfully")
+            delivered += 1
+
+        seq = 1 - seq
+        break
+
+    else:
+        print(f"Frame {i} transmission FAILED")
+        exit()
+
+print("\nTransmission completed successfully")
+print(f"Frames delivered : {delivered}/{n}")
+
