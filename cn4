@@ -1,0 +1,87 @@
+ 
+import random
+
+def go_back_n(n, window, frame_loss, ack_loss, max_rounds):
+
+    base = 0
+    expected = 0
+    transmissions = 0
+    retransmissions = 0
+    delivered = 0
+    sent = set()
+
+    for r in range(max_rounds):
+
+        if base >= n:
+            break
+
+        print("\nROUND", r + 1)
+
+        end = min(base + window, n)
+        acks = []
+
+        for seq in range(base, end):
+
+            transmissions += 1
+
+            if seq in sent:
+                retransmissions += 1
+                print("Retransmitting Frame", seq)
+            else:
+                print("Sending Frame", seq)
+
+            sent.add(seq)
+
+            # Frame loss
+            if random.random() * 100 < frame_loss:
+                print("Frame", seq, "LOST")
+                continue
+
+            # Receiver checks frame
+            if seq == expected:
+                print("Frame", seq, "ACCEPTED")
+                expected += 1
+                delivered += 1
+            else:
+                print("Frame", seq, "DISCARDED")
+
+            # ACK loss
+            ack = expected
+
+            if random.random() * 100 < ack_loss:
+                print("ACK", ack, "LOST")
+            else:
+                print("ACK", ack, "RECEIVED")
+                acks.append(ack)
+
+        # Update sender window
+        if acks and max(acks) > base:
+            base = max(acks)
+        else:
+            print("TIMEOUT - Retransmitting frames")
+
+        print("Base:", base)
+        print("Delivered:", delivered)
+
+    # Final result
+    print("\nTRANSMISSION RESULT")
+    print("Frames Delivered:", delivered, "/", n)
+    print("Total Transmissions:", transmissions)
+    print("Retransmissions:", retransmissions)
+
+
+def main():
+
+    n = int(input("Enter number of frames: "))
+    window = int(input("Enter window size: "))
+    frame_loss = float(input("Enter frame loss (%): "))
+    ack_loss = float(input("Enter ACK loss (%): "))
+    max_rounds = int(input("Enter maximum rounds: "))
+
+    go_back_n(n, window, frame_loss, ack_loss, max_rounds)
+
+
+if __name__ == "__main__":
+    main()
+
+
