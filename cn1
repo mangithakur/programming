@@ -1,0 +1,82 @@
+def xor(a, b):
+    return ''.join('0' if x == y else '1' for x, y in zip(a, b))
+
+
+def divide(data, gen):
+    temp = data[:len(gen)]
+
+    for i in range(len(gen), len(data)):
+        if temp[0] == '1':
+            temp = xor(temp, gen)
+        else:
+            temp = xor(temp, '0' * len(gen))
+
+        temp = temp[1:] + data[i]
+
+    if temp[0] == '1':
+        temp = xor(temp, gen)
+    else:
+        temp = xor(temp, '0' * len(gen))
+
+    return temp[1:]
+
+
+def main():
+    print("=" * 50)
+    print("       CRC ERROR DETECTION")
+    print("=" * 50)
+
+    while True:
+        print("\n1. Generate CRC and transmit codeword")
+        print("2. Check a received codeword")
+        print("3. Exit")
+
+        choice = input("\nEnter your choice: ")
+
+        if choice == '1':
+            data = input("\nEnter data bits      : ")
+            gen = input("Enter generator bits : ")
+
+            if not data or not gen or not all(b in '01' for b in data + gen) or len(gen) < 2 or gen[0] != '1':
+                print("Invalid input")
+                continue
+
+            rem = divide(data + '0' * (len(gen) - 1), gen)
+            codeword = data + rem
+
+            print("\n--- CRC Generation ---")
+            print("Data bits       :", data)
+            print("Generator       :", gen)
+            print("CRC remainder   :", rem)
+            print("Transmitted data:", codeword)
+
+        elif choice == '2':
+            received = input("\nEnter received codeword: ")
+            gen = input("Enter generator bits : ")
+
+            if not received or not gen or not all(b in '01' for b in received + gen) or len(gen) < 2 or gen[0] != '1' or len(received) < len(gen):
+                print("Invalid input")
+                continue
+
+            rem = divide(received, gen)
+
+            print("\n--- CRC Checking ---")
+            print("Received data:", received)
+            print("Generator    :", gen)
+            print("Remainder    :", rem)
+
+            if '1' in rem:
+                print("Result       : ERROR DETECTED")
+            else:
+                print("Result       : NO ERROR DETECTED")
+
+        elif choice == '3':
+            print("\nProgram terminated.")
+            break
+
+        else:
+            print("Invalid choice. Please select 1, 2, or 3.")
+
+
+if __name__ == "__main__":
+    main()
