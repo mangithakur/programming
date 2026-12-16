@@ -1,0 +1,112 @@
+
+def is_power(n):
+    return n > 0 and (n & (n - 1)) == 0
+
+
+def encode(data):
+    m = len(data)
+    r = 0
+
+    while 2 ** r < m + r + 1:
+        r += 1
+
+    n = m + r
+    code = ['0'] * (n + 1)
+
+    j = 0
+    for i in range(1, n + 1):
+        if not is_power(i):
+            code[i] = data[j]
+            j += 1
+
+    for i in range(r):
+        p = 2 ** i
+        parity = 0
+
+        for j in range(1, n + 1):
+            if j & p:
+                parity ^= int(code[j])
+
+        code[p] = str(parity)
+
+    return ''.join(code[1:])
+
+
+def check(received):
+    n = len(received)
+    code = ['0'] + list(received)
+
+    r = 0
+    while 2 ** r <= n:
+        r += 1
+
+    error = 0
+
+    for i in range(r):
+        p = 2 ** i
+        parity = 0
+
+        for j in range(1, n + 1):
+            if j & p:
+                parity ^= int(code[j])
+
+        if parity:
+            error += p
+
+    print("\nReceived Code:", received)
+
+    if error == 0:
+        print("No Error Detected")
+    elif error > n:
+        print("Invalid Error Position")
+        return
+    else:
+        print("Error Position:", error)
+        code[error] = '1' if code[error] == '0' else '0'
+
+    corrected = ''.join(code[1:])
+    print("Corrected Code:", corrected)
+
+    data = ''
+    for i in range(1, n + 1):
+        if not is_power(i):
+            data += code[i]
+
+    print("Recovered Data:", data)
+
+
+def main():
+    while True:
+        print("\n--- HAMMING CODE ---")
+        print("1. Generate Hamming Code")
+        print("2. Detect and Correct Error")
+        print("3. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == '1':
+            data = input("Enter data bits: ")
+
+            if data and all(bit in '01' for bit in data):
+                print("Hamming Code:", encode(data))
+            else:
+                print("Enter only binary digits!")
+
+        elif choice == '2':
+            received = input("Enter received code: ")
+
+            if received and all(bit in '01' for bit in received):
+                check(received)
+            else:
+                print("Enter only binary digits!")
+
+        elif choice == '3':
+            print("Program Terminated")
+            break
+
+        else:
+            print("Invalid Choice")
+
+
+if __name__ == "__main__":
+    main()
